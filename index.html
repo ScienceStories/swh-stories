@@ -57,12 +57,14 @@
   ]
 }
     </script>
-    <!-- The plain page summary the edge function writes into #root, readable before the app
-         loads; React replaces it on mount. -->
+    <!-- The plain page summary the edge function writes into #root, for crawlers and readers
+         without JavaScript. Where JavaScript runs it stays hidden, so the page doesn't flash it
+         before React replaces it on mount. -->
     <style>
       .seo-summary { color: #212121; font: 17px/1.6 'Alegreya Sans', system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 32px 20px; }
       .seo-summary h1, .seo-summary h2 { color: #e20427; font-family: Alegreya, Georgia, serif; font-weight: 500; }
       .seo-summary a { color: #e20427; }
+      @media (scripting: enabled) { .seo-summary { display: none; } }
     </style>
   </head>
   <body>
