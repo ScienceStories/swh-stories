@@ -18,6 +18,16 @@ export type CollectionManifest = {
 
 export type StoryManifest = Story;
 
+/** A story as the search lists it, with the collection it belongs to. */
+export type ProgramListing = {
+  readonly collectionId: ManifestCollectionId;
+  readonly collectionName: string;
+  readonly description: string;
+  readonly id: ManifestStoryId;
+  readonly image: string | null;
+  readonly label: string;
+};
+
 export class CollectionsDataError extends Error {
   readonly code?: number;
 

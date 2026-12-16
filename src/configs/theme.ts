@@ -1,14 +1,14 @@
 import { grey } from '@mui/material/colors';
 
-import { Color } from '../constants';
+import { palette } from './designTokens';
 
 const theme = {
   palette: {
     primary: {
-      main: Color.Red,
+      main: palette.red,
     },
     secondary: {
-      main: Color.Yellow,
+      main: palette.yellow,
     },
     text: {
       primary: grey[800],

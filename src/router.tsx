@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router';
 
 import { RoutePaths } from './constants';
 import CollectionView from './views/CollectionView/CollectionView';
@@ -9,7 +9,7 @@ import StoryView from './views/StoryView/StoryView';
 const router = createBrowserRouter([
   {
     path: '*',
-    element: <ErrorView message="Page not found" />,
+    element: <ErrorView kind="page" />,
   },
   {
     Component: CollectionView,

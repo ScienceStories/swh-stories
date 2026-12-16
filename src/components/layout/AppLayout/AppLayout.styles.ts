@@ -1,7 +1,9 @@
 const styles = {
-  pageContainer: {
+  main: {
+    display: 'flex',
+    flexDirection: 'column',
     flexGrow: 1,
-    height: '100%',
+    minWidth: 0,
   },
   root: {
     display: 'flex',
@@ -13,10 +15,6 @@ const styles = {
         color: 'primary.main',
       },
     },
-  },
-  spacer: {
-    height: 150,
-    width: '100%',
   },
 };
 

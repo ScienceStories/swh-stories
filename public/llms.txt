@@ -1,0 +1,54 @@
+# Software Stories - Software Heritage
+
+> Stories about historic software and the people and institutions behind it, curated through the Software Heritage Acquisition Process (SWHAP) and built from Wikidata.
+
+## About this site
+
+Software Heritage (https://www.softwareheritage.org/) collects, preserves and shares the source code of publicly available software. The software on this site was curated through the Software Heritage Acquisition Process (SWHAP). Each story covers one program, programming language or system and is built from its Wikidata item. The site was built by Science Stories (https://sciencestories.io) with Software Heritage on the Stories Services platform. The organizations listed on the site are Software Heritage, the University of Pisa, UNESCO, Inria and the Inria Foundation.
+
+## Main pages
+
+- [Home](https://swh.stories.k2.services/): all collections, source code from the programs, and the size of the Software Heritage archive.
+- [Sitemap](https://swh.stories.k2.services/sitemap.xml): every collection and story page.
+- Each story has a page at https://swh.stories.k2.services/{collection}/{Wikidata ID}.
+
+## [The Inria Collection](https://swh.stories.k2.services/inria)
+
+Presented by Inria and the Inria Foundation.
+
+- [Jigsaw](https://swh.stories.k2.services/inria/Q1688958): free software
+- [Le Lisp](https://swh.stories.k2.services/inria/Q6507148): implementation of Lisp developed in France
+- [O2 System](https://swh.stories.k2.services/inria/Q130541825): database software
+- [Scilab](https://swh.stories.k2.services/inria/Q828742): free and open source software for numerical computation
+- [W3C Amaya](https://swh.stories.k2.services/inria/Q455973): web browser and web editor
+
+## [The Pisa Collection](https://swh.stories.k2.services/pisa)
+
+- [CMM](https://swh.stories.k2.services/pisa/Q109375562): Customisable Memory Manager, a conservative garbage collector for C++ developed for the PoSSo (Polynomial System Solver) project
+- [MAGMA-Lisp](https://swh.stories.k2.services/pisa/Q114137083): extended Lisp to implement AI programming systems
+- [Softi](https://swh.stories.k2.services/pisa/Q108929297): early programming exercise in numerical analysis
+- [TAUmus](https://swh.stories.k2.services/pisa/Q107316563): an Italian music synthesizer of the 1970s
+
+## [The India Collection](https://swh.stories.k2.services/india)
+
+- [Ezhil](https://swh.stories.k2.services/india/Q12975625): programming language in Tamil
+- [Lekhini](https://swh.stories.k2.services/india/Q16317790): Telugu keyboard
+- [Slug algorithm](https://swh.stories.k2.services/india/Q139787569): GPU algorithm for rendering text and vector graphics directly from quadratic Bézier curves
+- [UrduScript](https://swh.stories.k2.services/india/Q113986978): Urdu dialect of JavaScript
+- [Vedic Programming Language](https://swh.stories.k2.services/india/Q140469935): Sanskrit programming language interpreter written in Rust
+
+## Source code
+
+Source code for several of these programs is kept in the Software Heritage archive (https://archive.softwareheritage.org/). Their story pages give its SWHID, the permanent identifier computed from the code itself, and link to the archived copy. To cite a program's source code, use its SWHID.
+
+## Where the information comes from
+
+Each piece of software is a Wikidata item, and its story is built from that item's statements: versions and release dates, developers, places, related works and identifiers in other databases, with links to the references behind them. Images and media come from Wikimedia Commons, and pages link to the Wikipedia article when there is one.
+
+## Development
+
+The Software Stories site was developed by Kenneth Seals-Nutt, the project's principal software engineer. Connect on [LinkedIn](https://www.linkedin.com/in/kennethseals-nutt).
+
+## Citing
+
+Cite a story by its title, this site's name, the page URL and the Wikidata ID. For example: "Scilab." Software Stories - Software Heritage. https://swh.stories.k2.services/inria/Q828742 (Wikidata Q828742).

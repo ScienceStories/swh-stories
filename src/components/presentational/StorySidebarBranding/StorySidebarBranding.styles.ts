@@ -1,99 +1,78 @@
-import type { Theme } from '@mui/material/styles';
+import type { StoryBrandingLayout } from 'react-stories-api';
+
+import {
+  displayType, focusRing, fonts, onPaper, palette, quick,
+} from '../../../configs/designTokens';
 
 const styles = {
-  appLink: ({ breakpoints }: Theme) => ({
+  // The collection's name is the way back to it: an arrow that steps back on hover.
+  backLink: {
     alignItems: 'center',
-    color: 'inherit',
-    columnGap: 1,
     display: 'flex',
-    flexWrap: 'wrap',
-    rowGap: 0.75,
-    textDecoration: 'none',
-
-    [breakpoints.down('sm')]: {
-      alignItems: 'flex-start',
-    },
-  }),
-  appName: {
-    fontFamily: 'Alegreya, serif',
-    fontSize: { xs: '0.98rem', md: '1.1rem' },
-    lineHeight: 1.05,
-  },
-  appText: {
-    flex: '1 1 140px',
+    fontFamily: fonts.text,
+    fontSize: '1rem',
+    fontWeight: 500,
+    gap: 0.75,
+    lineHeight: 1.2,
+    minHeight: 44,
     minWidth: 0,
-  },
-  backLink: ({ palette }: Theme) => ({
-    alignItems: 'center',
-    color: `${palette.text.secondary} !important`,
-    display: 'inline-flex',
-    gap: 0.5,
-    m: 1,
-    mb: 0,
     textDecoration: 'none',
-    transition: 'color 0.2s ease',
 
-    '&:hover': {
-      color: `${palette.primary.main} !important`,
+    '& svg': {
+      color: palette.red,
+      flex: '0 0 auto',
+      fontSize: 18,
+      transition: `transform ${quick}`,
     },
-  }),
-  collectionBlock: ({ palette }: Theme) => ({
-    backgroundColor: palette.common.white,
-    border: '1px solid',
-    borderColor: palette.divider,
-    borderRadius: 2,
-    color: 'inherit',
-    display: 'block',
-    padding: 1.25,
-    textDecoration: 'none',
-    transition: 'border-color 0.2s ease, transform 0.2s ease',
-
-    '&:hover': {
-      borderColor: palette.primary.main,
-      transform: 'translateY(-1px)',
-    },
-  }),
-  collectionLabel: ({ palette }: Theme) => ({
-    color: palette.text.secondary,
-    display: 'block',
-    fontSize: '0.62rem',
-    fontWeight: 700,
-    letterSpacing: '0.12em',
-    mb: 0.5,
-    textTransform: 'uppercase',
-  }),
-  collectionName: ({ palette }: Theme) => ({
-    color: palette.text.primary,
-    fontFamily: 'Alegreya, serif',
-    fontSize: { xs: '0.96rem', md: '1.04rem' },
-    lineHeight: 1.15,
-  }),
-  header: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.5,
+    '&&&': { color: onPaper.text },
+    '&&&:hover': { color: palette.ink },
+    '&:focus-visible': focusRing(palette.red, '2px'),
+    '&:hover svg': { transform: 'translateX(-3px)' },
   },
+  // The SDK stretches every image in its sidebar to full width, through a selector that outranks
+  // one class.
   logo: {
     display: 'block',
-    flexShrink: 0,
-    height: 22,
-    objectFit: 'contain',
-    width: '22px !important',
+
+    '&&': {
+      height: 30,
+      maxWidth: 'none',
+      width: 'auto',
+    },
   },
-  root: ({ palette }: Theme) => ({
-    background: `linear-gradient(180deg, ${palette.common.white} 0%, ${palette.grey[50]} 100%)`,
-    border: '1px solid',
-    borderColor: palette.divider,
-    borderRadius: 2,
-    boxSizing: 'border-box',
-    color: palette.text.primary,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1.75,
-    m: 1,
-    mb: 2,
-    p: 1,
+  // In the sidebar, ruled off from the story's title as the title is from its moments; on the
+  // phone's sheet, one row: home at one end, the way back at the other.
+  root: (layout: StoryBrandingLayout) => ({
+    borderBottom: `1px solid ${onPaper.hairline}`,
+    ...(layout === 'mobile'
+      ? {
+        alignItems: 'center',
+        display: 'flex',
+        gap: 2,
+        justifyContent: 'space-between',
+        pb: 0.5,
+      }
+      : {
+        mb: 1.5, mx: 1, pb: 0.5, pt: 1, px: 1,
+      }),
   }),
+  wordmark: {
+    ...displayType,
+    fontSize: '1.375rem',
+    letterSpacing: '-0.01em',
+    whiteSpace: 'nowrap',
+  },
+  wordmarkLink: {
+    alignItems: 'center',
+    display: 'inline-flex',
+    flex: '0 0 auto',
+    gap: 1.25,
+    minHeight: 44,
+    textDecoration: 'none',
+
+    '&&&': { color: palette.ink },
+    '&:focus-visible': focusRing(palette.red, '2px'),
+  },
 };
 
 export default styles;
