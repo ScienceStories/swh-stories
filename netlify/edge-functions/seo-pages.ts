@@ -162,8 +162,9 @@ export default async (request: Request, context: Context) => {
 };
 
 // Every page path; files (/assets/..., /images/..., anything with an extension) are left alone.
+// Netlify matches each pattern against the whole path.
 export const config = {
   cache: 'manual',
-  excludedPattern: ['^/(assets|fonts|images)/', '\\.[A-Za-z0-9]+$'],
-  pattern: ['^/$', '^/[^/]+/?$', '^/[^/]+/[^/]+/?$'],
+  excludedPattern: ['^/(assets|fonts|images)/.*$', '^.*\\.[A-Za-z0-9]+$'],
+  pattern: '^/.*$',
 };
