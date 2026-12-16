@@ -1,8 +1,9 @@
 import Slide from '@mui/material/Slide';
 import useScrollTrigger from '@mui/material/useScrollTrigger';
+import type { ReactElement } from 'react';
 
 interface HideOnScrollProps {
-  readonly children: React.ReactElement;
+  readonly children: ReactElement<unknown>;
 }
 
 // TODO: Move this to component library

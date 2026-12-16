@@ -7,6 +7,7 @@ import type {
   CollectionsManifest,
   ManifestCollectionId,
   ManifestStoryId,
+  ProgramListing,
   StoryManifest,
 } from '../types';
 import {
@@ -42,6 +43,9 @@ const loadingState = <T>(): AsyncState<T> => ({
 const accessDeniedMessage = (
   'Content is not available. Enable preview with ?preview=true to view preview content.'
 );
+
+// More than any collection holds.
+const PROGRAMS_PAGE_SIZE = 200;
 
 const normalizeStatus = (status?: string | null) => (status || '').toUpperCase();
 
@@ -86,6 +90,9 @@ export default class DataStore {
   orderedCollectionsState: AsyncState<CollectionManifest[]> = idleState();
 
   previewEnabled = false;
+
+  /** Every story on the site, for the search, once it has been opened. */
+  programs: AsyncState<ProgramListing[]> = idleState();
 
   private rootStore: RootStore;
 
@@ -140,6 +147,7 @@ export default class DataStore {
   setPreviewEnabled(enabled: boolean) {
     this.previewEnabled = enabled;
     this.persistPreviewToStorage();
+    this.programs = idleState();
     this.loadOrderedCollections().catch(() => undefined);
   }
 
@@ -247,27 +255,6 @@ export default class DataStore {
     } catch (error: unknown) {
       runInAction(() => {
         this.collections = {
-          data: null,
-          error: error as Error,
-          loading: false,
-        };
-      });
-    }
-  }
-
-  async loadCollectionsManifest() {
-    runInAction(() => {
-      this.collectionsManifestState = loadingState();
-    });
-
-    try {
-      const data = await getCollectionsManifest();
-      runInAction(() => {
-        this.collectionsManifestState = { data, error: null, loading: false };
-      });
-    } catch (error: unknown) {
-      runInAction(() => {
-        this.collectionsManifestState = {
           data: null,
           error: error as Error,
           loading: false,
@@ -397,10 +384,12 @@ export default class DataStore {
 
               return {
                 collection: {
+                  badge: collection.badge,
                   name: collectionName,
+                  total_stories_count: collection.total_stories_count,
                 } as Collection,
                 collectionId,
-              } as CollectionManifest;
+              };
             })
             .filter((item): item is CollectionManifest => Boolean(item));
 
@@ -469,5 +458,65 @@ export default class DataStore {
 
     this.orderedCollectionsRequest = request;
     return request;
+  }
+
+  /** Loads the site's stories for the search, once: later calls keep what is there. */
+  async loadPrograms() {
+    if (this.programs.data || this.programs.loading) {
+      return;
+    }
+
+    const { previewEnabled } = this;
+    runInAction(() => {
+      this.programs = loadingState();
+    });
+
+    try {
+      if (!this.orderedCollectionsState.data) {
+        await this.loadOrderedCollections();
+      }
+      const collections = this.orderedCollectionsState.data;
+      if (!collections) {
+        throw this.orderedCollectionsState.error || new Error('Collections are not available.');
+      }
+
+      const programs = await Promise.all(collections.map(async ({ collection, collectionId }) => {
+        const stories = this.rootStore.contentSourceIsAPI
+          ? (await this.rootStore.reactStoriesAPIStore!.api.getStories(
+            Number(collectionId),
+            { page_size: PROGRAMS_PAGE_SIZE },
+          )).stories
+          : collection.stories ?? [];
+        return stories
+          .filter(({ status }) => isStatusVisible(status, previewEnabled))
+          .map(({
+            description, id, image, label,
+          }): ProgramListing => ({
+            collectionId,
+            collectionName: collection.name,
+            description: description || '',
+            id,
+            image: image || null,
+            label,
+          }));
+      }));
+
+      // Preview was switched while this was loading: the next search loads its own.
+      if (previewEnabled !== this.previewEnabled) {
+        return;
+      }
+
+      runInAction(() => {
+        this.programs = {
+          data: programs.flat().sort((a, b) => a.label.localeCompare(b.label)),
+          error: null,
+          loading: false,
+        };
+      });
+    } catch (error: unknown) {
+      runInAction(() => {
+        this.programs = { data: null, error: error as Error, loading: false };
+      });
+    }
   }
 }

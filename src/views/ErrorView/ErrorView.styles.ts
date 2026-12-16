@@ -1,7 +1,8 @@
+import { STATUS_PAGE, statusPage } from '../../configs/statusPage.styles';
+
 const styles = {
-  button: {
-    display: 'flex',
-    justifySelf: 'center',
+  root: {
+    [STATUS_PAGE]: statusPage,
   },
 };
 
