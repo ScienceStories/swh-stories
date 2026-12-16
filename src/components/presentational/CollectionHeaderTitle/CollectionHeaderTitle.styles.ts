@@ -1,31 +1,35 @@
-import type { Theme } from '@mui/material/styles';
+import {
+  codeLabel, focusRing, onPaper, palette, quick, REDUCED_MOTION,
+} from '../../../configs/designTokens';
 
 const styles = {
-  appName: {
-    display: 'block',
-    fontFamily: 'Alegreya, serif',
-    fontSize: '0.9rem',
-    letterSpacing: '0.12em',
-    lineHeight: 1,
+  arrow: {
+    display: 'inline-block',
+    marginInlineStart: '0.4em',
+    transition: `transform ${quick}`,
+
+    [REDUCED_MOTION]: { transition: 'none' },
   },
-  logo: {
-    display: 'block',
-    width: 30,
+  count: {
+    ...codeLabel,
+    color: onPaper.muted,
+    fontSize: '0.8125rem',
   },
-  root: ({ palette }: Theme) => ({
-    alignItems: 'center',
-    color: `${palette.text.primary} !important`,
-    display: 'inline-flex',
-    gap: 1.25,
-    textDecoration: 'none !important',
-  }),
-  subtitle: {
-    display: 'block',
-    fontSize: '0.62rem',
+  link: {
+    fontSize: '1.0625rem',
     fontWeight: 700,
-    letterSpacing: '0.12em',
-    lineHeight: 1.2,
-    textTransform: 'uppercase',
+    textDecoration: 'none',
+
+    '&&&': { color: palette.red },
+    '&&&:hover': { color: palette.redDeep },
+    '&:focus-visible': focusRing(),
+    '&:hover > span': { transform: 'translateX(4px)' },
+  },
+  root: {
+    alignItems: 'baseline',
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 2.5,
   },
 };
 

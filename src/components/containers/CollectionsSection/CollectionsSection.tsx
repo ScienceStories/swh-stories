@@ -1,41 +1,28 @@
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid2';
-import LinearProgress from '@mui/material/LinearProgress';
-import Typography from '@mui/material/Typography';
 import { observer } from 'mobx-react-lite';
-import { When } from 'react-if';
+import { useLocale } from 'react-stories-api';
 
+import { COLLECTIONS_ANCHOR } from '../../../constants';
 import useStore from '../../../hooks/useStore';
+import StatusMessage from '../../presentational/StatusMessage/StatusMessage';
 import CollectionSection from '../CollectionSection/CollectionSection';
 import styles from './CollectionsSection.styles';
 
+/** Every collection on the home page, each as a chapter. */
 const CollectionsSection = observer(() => {
-  const { data } = useStore();
-  const { data: collectionIds, error, loading } = data.collections;
+  const { t } = useLocale();
+  const { data: collectionIds, error } = useStore().data.collections;
 
   return (
-    <Grid
-      container
-      sx={styles.root}
-    >
-      <Grid size={12}>
-        <When condition={loading}>
-          <LinearProgress color="secondary" />
-        </When>
-        <When condition={Boolean(error)}>
-          <Typography color="error" variant="body2">
-            {error?.message}
-          </Typography>
-        </When>
-        <When condition={Boolean(collectionIds?.length)}>
-          {collectionIds?.map((collectionId) => (
-            <Box key={collectionId} sx={styles.collectionBlock}>
-              <CollectionSection collectionId={collectionId} />
-            </Box>
-          ))}
-        </When>
-      </Grid>
-    </Grid>
+    <Box component="section" id={COLLECTIONS_ANCHOR} sx={styles.root}>
+      {error ? <StatusMessage message={t('collection.loadFailed')} /> : null}
+      {collectionIds?.map((collectionId) => (
+        <Box key={collectionId} component="article" sx={styles.chapter}>
+          <CollectionSection collectionId={collectionId} hasPageLink />
+        </Box>
+      ))}
+      {!error && !collectionIds ? <Box sx={styles.chapter} /> : null}
+    </Box>
   );
 });
 

@@ -1,15 +1,12 @@
 import { makeAutoObservable } from 'mobx';
 import type { MouseEvent } from 'react';
 
-import { NavLinks } from '../constants';
 import type { ManifestCollectionId } from '../types';
 import { slugifyCollectionName } from '../utils/route';
 import type RootStore from './rootStore';
 
 export default class NavStore {
   private rootStore: RootStore;
-
-  currentPathname = '/';
 
   exploreAnchorEl: HTMLElement | null = null;
 
@@ -34,22 +31,6 @@ export default class NavStore {
 
   get collectionsAreLoading() {
     return this.rootStore.data.orderedCollectionsState.loading;
-  }
-
-  get exploreRouteIsActive() {
-    return !!this.orderedCollections?.some(({ collectionId }) => {
-      const collectionSlug = this.getCollectionSlug(collectionId) || collectionId;
-      return this.currentPathname === `/${collectionSlug}`;
-    });
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  get navLinks() {
-    return NavLinks.filter(({ title }) => title !== 'nav.explore');
-  }
-
-  handleSetCurrentPathname(pathname: string) {
-    this.currentPathname = pathname;
   }
 
   resetCollectionRoutes() {
@@ -130,6 +111,11 @@ export default class NavStore {
     return this.rootStore.data.hasCollectionManifestState(routeCollectionId);
   }
 
+  /** The address of a collection's page, by its slug where it has one. */
+  getCollectionPath(collectionId: ManifestCollectionId) {
+    return `/${this.getCollectionSlug(collectionId) || collectionId}`;
+  }
+
   getCollectionSlug(collectionId?: string) {
     if (!collectionId) {
       return undefined;
@@ -152,9 +138,5 @@ export default class NavStore {
 
   handleDisablePreview() {
     this.rootStore.data.setPreviewEnabled(false);
-  }
-
-  handleEnablePreview() {
-    this.rootStore.data.setPreviewEnabled(true);
   }
 }

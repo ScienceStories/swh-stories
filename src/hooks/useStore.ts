@@ -3,9 +3,9 @@ import { useContext } from 'react';
 import RootStore from '../state/rootStore';
 
 export default function useStore() {
-  if (!RootStore.contextInstance) {
+  if (!RootStore.StoreContext) {
     throw new Error('RootStore context is not initialized');
   }
 
-  return useContext(RootStore.contextInstance);
+  return useContext(RootStore.StoreContext);
 }

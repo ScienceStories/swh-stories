@@ -1,11 +1,11 @@
 import {
   DEFAULT_PAGE_TITLE,
-  Images,
   RoutePaths,
   STORIES_SERVICES_API_BASE_URL,
   STORIES_SERVICES_API_KEY,
   STORIES_SERVICES_PROJECT_ID,
 } from '../constants';
+import loaders from './loaders';
 import localizationConfig from './localizationConfig';
 import theme from './theme';
 
@@ -22,10 +22,7 @@ const storiesAPIConfig = {
       .replace(':storyId', '{story_id}'),
     storyPageTitle: `{story_label} - ${DEFAULT_PAGE_TITLE}`,
   },
-  loaders: {
-    collection: { image: { url: '' } },
-    story: { image: { alt: 'Software Heritage', url: Images.swhIcon } },
-  },
+  loaders,
   localization: localizationConfig,
   projectId: STORIES_SERVICES_PROJECT_ID,
   theme,

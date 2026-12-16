@@ -1,93 +1,55 @@
 import Box from '@mui/material/Box';
-import LinearProgress from '@mui/material/LinearProgress';
-import Typography from '@mui/material/Typography';
 import { observer } from 'mobx-react-lite';
-import { useEffect } from 'react';
-import { When } from 'react-if';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useCollections } from 'react-stories-api';
 
 import CollectionSection from '../../components/containers/CollectionSection/CollectionSection';
+import OtherCollections from '../../components/containers/OtherCollections/OtherCollections';
 import AppLayout from '../../components/layout/AppLayout/AppLayout';
+import { CollectionLoaderIcon } from '../../components/presentational/SiteLoader/LoaderIcons';
+import { collectionDescription, formatPageTitle, HOME_TITLE } from '../../configs/seo';
+import { COLLECTION_SECTION_CACHE_KEY } from '../../constants';
+import useCollectionRoute from '../../hooks/useCollectionRoute';
 import useStore from '../../hooks/useStore';
+import { loaderHandoffStore } from '../../state/loaderHandoffStore';
+import ErrorView from '../ErrorView/ErrorView';
 import styles from './CollectionView.styles';
 
 const CollectionView = observer(() => {
-  const { collectionId } = useParams();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { data } = useStore();
   const {
-    contentSourceIsAPI,
-    contentSourceIsBucket,
-    data,
-    nav,
-  } = useStore();
-  const collectionRouteIsKnown = nav.hasCollectionRoute(collectionId);
-  const collectionRouteLookupPending = Boolean(collectionId)
-    && !collectionRouteIsKnown
-    && !data.orderedCollectionsState.error
-    && (data.orderedCollectionsState.loading || !data.orderedCollectionsState.data);
-  const resolvedCollectionId = collectionRouteIsKnown
-    ? nav.resolveCollectionId(collectionId)
-    : undefined;
-  const collectionManifestState = data.getCollectionManifestState(resolvedCollectionId);
-  const {
-    data: collectionManifest,
-    error,
-    loading,
-  } = collectionManifestState;
+    collectionId, collectionName, isKnown, isPending, slug,
+  } = useCollectionRoute();
+  const programs = useCollections()
+    .getCollection(Number(collectionId), COLLECTION_SECTION_CACHE_KEY)
+    ?.stories.map(({ label }) => label);
+  // The same title the SDK gives the tab once the collection loads (`collectionPageTitle`).
+  const meta = {
+    description: collectionName ? collectionDescription(collectionName, programs) : undefined,
+    isIndexed: isKnown || isPending,
+    path: slug ? `/${slug}` : undefined,
+    title: collectionName ? formatPageTitle(collectionName) : HOME_TITLE,
+  };
 
-  const canonicalCollectionSlug = nav.getCollectionSlug(resolvedCollectionId);
-
-  useEffect(() => {
-    if (
-      !collectionId
-      || !resolvedCollectionId
-      || !canonicalCollectionSlug
-      || collectionId === canonicalCollectionSlug
-    ) {
-      return;
-    }
-
-    navigate(`/${canonicalCollectionSlug}${location.search}${location.hash}`, { replace: true });
-  }, [
-    canonicalCollectionSlug,
-    collectionId,
-    location.hash,
-    location.search,
-    navigate,
-    resolvedCollectionId,
-  ]);
-
-  useEffect(() => {
-    if (!contentSourceIsBucket || !resolvedCollectionId) {
-      return;
-    }
-
-    data.loadCollectionManifest(resolvedCollectionId).catch(() => undefined);
-  }, [resolvedCollectionId, contentSourceIsBucket, data, data.previewEnabled]);
+  // The collections couldn't be loaded, or they were and this isn't one of them.
+  if (!isKnown && !isPending) {
+    return <ErrorView kind={data.orderedCollectionsState.error ? 'default' : 'collection'} />;
+  }
 
   return (
     <AppLayout
-      animation="fade-right"
+      key={collectionId}
       hasScrollRestored
-      title={collectionManifest?.collection.name || 'Explore Stories'}
+      meta={meta}
     >
       <Box sx={styles.root}>
-        {collectionRouteLookupPending ? <LinearProgress color="secondary" /> : null}
-        <When condition={Boolean(contentSourceIsBucket)}>
-          {loading ? <LinearProgress color="secondary" /> : null}
-          {error ? (
-            <Typography color="error" variant="body2">
-              {error.message}
-            </Typography>
-          ) : null}
-        </When>
-        {contentSourceIsAPI && resolvedCollectionId ? (
-          <CollectionSection collectionId={resolvedCollectionId} />
-        ) : null}
-        {contentSourceIsBucket && resolvedCollectionId ? (
-          <CollectionSection collectionId={resolvedCollectionId} />
-        ) : null}
+        {/* The page's one h1, for search and screen readers; the collection's title is an h2. */}
+        {collectionName ? <Box component="h1" sx={styles.heading}>{collectionName}</Box> : null}
+        <Box sx={styles.collection(loaderHandoffStore.revealing === 'collection')}>
+          {collectionId
+            ? <CollectionSection collectionId={collectionId} />
+            : <CollectionLoaderIcon />}
+        </Box>
+        {collectionId ? <OtherCollections collectionId={collectionId} /> : null}
       </Box>
     </AppLayout>
   );
