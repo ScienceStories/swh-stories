@@ -4,6 +4,8 @@ export type APICollectionLike = {
   name?: string;
   title?: string;
   label?: string;
+  badge?: string | null;
+  total_stories_count?: number;
 };
 
 export const slugifyCollectionName = (collectionName: string) => collectionName

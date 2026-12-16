@@ -1,146 +1,129 @@
 import Box from '@mui/material/Box';
-import LinearProgress from '@mui/material/LinearProgress';
-import Typography from '@mui/material/Typography';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
-import { When } from 'react-if';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { StoriesAPIStory, Story, useLocale } from 'react-stories-api';
+import { useParams } from 'react-router';
+import {
+  StoriesAPIStory, Story, type StoryBrandingLayout, useLocale, useStoriesAPI,
+} from 'react-stories-api';
 
 import AppLayout from '../../components/layout/AppLayout/AppLayout';
+import { StoryLoaderIcon } from '../../components/presentational/SiteLoader/LoaderIcons';
 import StorySidebarBranding from '../../components/presentational/StorySidebarBranding/StorySidebarBranding';
+import {
+  formatPageTitle, HOME_TITLE, storyDescription, truncateText,
+} from '../../configs/seo';
+import useCollectionRoute from '../../hooks/useCollectionRoute';
 import useStore from '../../hooks/useStore';
+import { loaderHandoffStore } from '../../state/loaderHandoffStore';
+import ErrorView from '../ErrorView/ErrorView';
 import styles from './StoryView.styles';
 
 const StoryView = observer(() => {
-  const { collectionId, storyId } = useParams();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { storyId } = useParams();
   const { t } = useLocale();
+  const { contentSourceIsAPI, contentSourceIsBucket, data } = useStore();
   const {
-    contentSourceIsAPI,
-    contentSourceIsBucket,
-    data,
-    nav,
-  } = useStore();
-  const collectionRouteIsKnown = nav.hasCollectionRoute(collectionId);
-  const collectionRouteLookupPending = Boolean(collectionId)
-    && !collectionRouteIsKnown
-    && !data.orderedCollectionsState.error
-    && (data.orderedCollectionsState.loading || !data.orderedCollectionsState.data);
-  const resolvedCollectionId = collectionRouteIsKnown
-    ? nav.resolveCollectionId(collectionId)
-    : undefined;
-  const storyManifestState = data.getStoryManifestState(resolvedCollectionId, storyId);
-  const {
-    data: storyManifest,
-    error,
-    loading,
-  } = storyManifestState;
-  const orderedCollection = data.orderedCollectionsState.data?.find((item) => (
-    item.collectionId === resolvedCollectionId
-  ));
-  const collectionManifestState = data.getCollectionManifestState(resolvedCollectionId);
-  const collectionName = collectionManifestState.data?.collection.name
-    || orderedCollection?.collection.name
-    || resolvedCollectionId
-    || '';
+    collectionId, collectionName: knownName, isKnown, isPending, slug,
+  } = useCollectionRoute();
+  const collectionName = knownName || collectionId || '';
+  const { data: storyManifest, error } = data.getStoryManifestState(collectionId, storyId);
 
-  const canonicalCollectionSlug = nav.getCollectionSlug(resolvedCollectionId);
-  const collectionPath = `/${canonicalCollectionSlug || resolvedCollectionId || ''}`;
-  const storyBrandingKey = `${resolvedCollectionId || collectionId || ''}:${collectionName}`;
+  // The SDK keeps a story's first branding while it loads, so hold the story until the collection's
+  // name is known rather than showing its ID in the sidebar.
+  const isNamePending = !knownName && data.orderedCollectionsState.loading;
+  const apiStoryIsShown = Boolean(contentSourceIsAPI && collectionId && storyId) && !isNamePending;
+  const bucketStoryIsShown = Boolean(storyManifest && contentSourceIsBucket) && !isNamePending;
+  // Remounts the story when its collection's name arrives, for the same reason.
+  const storyKey = `${collectionId}:${collectionName}`;
+
+  const { stories } = useStoriesAPI();
+  const apiStory = contentSourceIsAPI && storyId ? stories.getStory(storyId) : undefined;
+  const shownStory = apiStory?.story ?? storyManifest ?? undefined;
+  const storyFailed = Boolean(error) || Boolean(
+    contentSourceIsAPI && storyId && stories.getStoryFetchStatus(storyId) === 'error',
+  );
+  // The same title the SDK gives the tab once the story loads (`storyPageTitle`).
+  const meta = {
+    description: shownStory?.description
+      ? truncateText(storyDescription(shownStory.label, shownStory.description, collectionName))
+      : undefined,
+    image: shownStory?.image || undefined,
+    isIndexed: !storyFailed,
+    path: slug && storyId ? `/${slug}/${storyId}` : undefined,
+    title: shownStory ? formatPageTitle(shownStory.label) : HOME_TITLE,
+  };
 
   useEffect(() => {
-    if (!collectionId || !resolvedCollectionId || !canonicalCollectionSlug || !storyId) {
+    if (!contentSourceIsBucket || !collectionId || !storyId) {
       return;
     }
 
-    if (collectionId === canonicalCollectionSlug) {
-      return;
-    }
-
-    navigate(`/${canonicalCollectionSlug}/${storyId}${location.search}${location.hash}`, {
-      replace: true,
-    });
-  }, [
-    canonicalCollectionSlug,
-    collectionId,
-    location.hash,
-    location.search,
-    navigate,
-    resolvedCollectionId,
-    storyId,
-  ]);
+    data.loadStoryManifest(collectionId, storyId).catch(() => undefined);
+  }, [collectionId, contentSourceIsBucket, data, data.previewEnabled, storyId]);
 
   useEffect(() => {
-    if (!contentSourceIsBucket || !resolvedCollectionId || !storyId) {
+    if (!contentSourceIsBucket || !collectionId) {
       return;
     }
 
-    data.loadStoryManifest(resolvedCollectionId, storyId).catch(() => undefined);
-  }, [resolvedCollectionId, contentSourceIsBucket, data, data.previewEnabled, storyId]);
+    data.loadCollectionManifest(collectionId).catch(() => undefined);
+  }, [collectionId, contentSourceIsBucket, data, data.previewEnabled]);
 
-  useEffect(() => {
-    if (!contentSourceIsBucket || !resolvedCollectionId) {
-      return;
-    }
+  const collectionsFailed = Boolean(data.orderedCollectionsState.error) && !isKnown;
+  if (collectionsFailed || (error && contentSourceIsBucket)) {
+    return <ErrorView />;
+  }
+  if (!isKnown && !isPending) {
+    return <ErrorView kind="page" />;
+  }
 
-    data.loadCollectionManifest(resolvedCollectionId).catch(() => undefined);
-  }, [resolvedCollectionId, contentSourceIsBucket, data, data.previewEnabled]);
+  // Until the collection is found and, in bucket mode, the story's manifest has come.
+  const isWaiting = isPending
+    || isNamePending
+    || (contentSourceIsBucket && !storyManifest);
+  const renderBranding = (layout: StoryBrandingLayout) => (
+    <StorySidebarBranding
+      backLabel={t('story.collectionLink')}
+      backTo={`/${slug || collectionId || ''}`}
+      collectionName={collectionName}
+      layout={layout}
+    />
+  );
 
   return (
     <AppLayout
-      animationDelay="100"
       hasFooter={false}
       hasScrollRestored
       isFullscreen
-      title={storyManifest?.label || storyId || 'Story'}
+      meta={meta}
     >
-      <Box sx={styles.root}>
-        {collectionRouteLookupPending ? <LinearProgress color="secondary" /> : null}
-        <When condition={contentSourceIsBucket}>
-          {loading ? <LinearProgress color="secondary" /> : null}
-          {error ? (
-            <Typography color="error" variant="body2">
-              {error.message}
-            </Typography>
-          ) : null}
-        </When>
-        <When condition={Boolean(storyManifest && contentSourceIsBucket)}>
+      <Box sx={styles.root(loaderHandoffStore.revealing === 'story', loaderHandoffStore.isRevealWaiting)}>
+        {/* The page's one h1, for search and screen readers; the full-screen story has none. */}
+        {shownStory ? <Box component="h1" sx={styles.heading}>{shownStory.label}</Box> : null}
+        {isWaiting ? <StoryLoaderIcon /> : null}
+        {bucketStoryIsShown ? (
           <Story
-            key={storyBrandingKey}
-            branding={(
-              <StorySidebarBranding
-                backLabel={t('story.collectionLink')}
-                backTo={collectionPath}
-                collectionName={collectionName}
-              />
-            )}
+            key={storyKey}
+            branding={renderBranding}
             connectRouter
             fullscreen
             showLocaleSelector
             showStoryId
             story={storyManifest || undefined}
           />
-        </When>
-        <When condition={Boolean(contentSourceIsAPI && resolvedCollectionId && storyId)}>
+        ) : null}
+        {apiStoryIsShown ? (
           <StoriesAPIStory
-            key={storyBrandingKey}
-            branding={(
-              <StorySidebarBranding
-                backLabel={t('story.collectionLink')}
-                backTo={collectionPath}
-                collectionName={collectionName}
-              />
-            )}
-            collectionId={Number(resolvedCollectionId)}
+            key={storyKey}
+            branding={renderBranding}
+            collectionId={Number(collectionId)}
             connectRouter
             fullscreen
             showLocaleSelector
             showStoryId
             storyId={storyId}
           />
-        </When>
+        ) : null}
       </Box>
     </AppLayout>
   );

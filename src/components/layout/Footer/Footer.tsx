@@ -1,89 +1,34 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Grid from '@mui/material/Grid2';
-import Typography from '@mui/material/Typography';
+import { observer } from 'mobx-react-lite';
+import { PoweredByStoriesServices, useLocale } from 'react-stories-api';
 
 import { FooterLinks, SCIENCE_STORIES_URL, SWH_URL } from '../../../constants';
 import styles from './Footer.styles';
 
 const copyDate = `© ${new Date().getFullYear()}`;
 
-function Footer() {
+const Footer = observer(() => {
+  const { t } = useLocale();
   return (
-    <Box
-      component="footer"
-      sx={styles.root}
-    >
-      <Grid
-        container
-        sx={styles.container}
-      >
+    <Box component="footer" sx={styles.root}>
+      <PoweredByStoriesServices sx={styles.poweredBy} />
+      <Box aria-label={t('footer.partners')} component="ul" sx={styles.logos}>
         {FooterLinks.map(({ logo, name, url }) => (
-          <Grid
-            key={`footer-${name}`}
-            size={{
-              lg: 4,
-              md: 6,
-              sm: 12,
-            }}
-          >
-            <Button
-              href={url}
-              sx={styles.button}
-              target="_blank"
-            >
-              <img
-                alt={name}
-                src={logo}
-              />
-            </Button>
-          </Grid>
+          <li key={name}>
+            <Box component="a" href={url} rel="noreferrer" sx={styles.logoLink} target="_blank">
+              <Box alt={name} component="img" loading="lazy" src={logo} sx={styles.logo} />
+            </Box>
+          </li>
         ))}
-      </Grid>
-      <Grid>
-        <Grid
-          size={10}
-          sx={styles.credit}
-        >
-          <Typography
-            color="textSecondary"
-            variant="caption"
-          >
-            {copyDate}
-            ,
-            {' '}
-            <a
-              href={SWH_URL}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Software Heritage
-            </a>
-            {' '}
-            in collaboration with
-            {' '}
-            <a
-              href={SCIENCE_STORIES_URL}
-              rel="noreferrer"
-              target="_blank"
-            >
-              The Science Stories Team
-            </a>
-            <br />
-            <a
-              className="poweredByLink"
-              href="https://stories.k2.services"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Powered by Stories Services
-            </a>
-          </Typography>
-        </Grid>
-      </Grid>
+      </Box>
+      <Box component="p" sx={styles.credit}>
+        {`${copyDate}, `}
+        <a href={SWH_URL} rel="noreferrer" target="_blank">Software Heritage</a>
+        {` ${t('footer.credit')} `}
+        <a href={SCIENCE_STORIES_URL} rel="noreferrer" target="_blank">{t('footer.team')}</a>
+      </Box>
     </Box>
-
   );
-}
+});
 
 export default Footer;

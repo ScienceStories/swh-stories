@@ -10,8 +10,6 @@ export const getEnvVars = () => Object.entries(import.meta.env)
 
 export const env = getEnvVars();
 
-export const envBool = (envVar: string | undefined) => envVar?.toLowerCase() === 'true';
-
 export const envNumber = (envVar: string | undefined) => {
   if (!envVar || !envVar.trim()) {
     return undefined;

@@ -8,18 +8,62 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap"
       rel="stylesheet"
-    />
-    <meta
-      name="description"
-      content="Software Heritage Stories developed by the ScienceStories.io Team"
     />
     <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="manifest" href="/manifest.json" />
-    <title>
-      Software Stories - Software Heritage
-    </title>
+    <!-- Defaults for the home page. Tags marked data-seo are replaced per page: by the edge
+         function (netlify/edge-functions/seo-pages.ts) for crawlers, and by PageMeta in the app. -->
+    <title data-seo>Software Stories - Software Heritage</title>
+    <meta data-seo name="description" content="Stories about historic software curated through the Software Heritage Acquisition Process, with collections from Inria, Pisa and India." />
+    <link data-seo rel="canonical" href="https://swh.stories.k2.services/" />
+    <meta data-seo property="og:type" content="website" />
+    <meta data-seo property="og:site_name" content="Software Stories" />
+    <meta data-seo property="og:title" content="Software Stories - Software Heritage" />
+    <meta data-seo property="og:description" content="Stories about historic software curated through the Software Heritage Acquisition Process, with collections from Inria, Pisa and India." />
+    <meta data-seo property="og:url" content="https://swh.stories.k2.services/" />
+    <meta data-seo property="og:image" content="https://swh.stories.k2.services/images/share.jpg" />
+    <meta data-seo property="og:locale" content="en" />
+    <meta data-seo name="twitter:card" content="summary_large_image" />
+    <meta data-seo name="twitter:title" content="Software Stories - Software Heritage" />
+    <meta data-seo name="twitter:description" content="Stories about historic software curated through the Software Heritage Acquisition Process, with collections from Inria, Pisa and India." />
+    <meta data-seo name="twitter:image" content="https://swh.stories.k2.services/images/share.jpg" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://swh.stories.k2.services/#organization",
+      "@type": "Organization",
+      "logo": "https://swh.stories.k2.services/logo.png",
+      "name": "Software Heritage",
+      "sameAs": [
+        "https://en.wikipedia.org/wiki/Software_Heritage",
+        "https://www.wikidata.org/wiki/Q28127082"
+      ],
+      "url": "https://www.softwareheritage.org/"
+    },
+    {
+      "@id": "https://swh.stories.k2.services/#website",
+      "@type": "WebSite",
+      "description": "Stories about historic software curated through the Software Heritage Acquisition Process, with collections from Inria, Pisa and India.",
+      "inLanguage": "en",
+      "name": "Software Stories",
+      "publisher": { "@id": "https://swh.stories.k2.services/#organization" },
+      "url": "https://swh.stories.k2.services/"
+    }
+  ]
+}
+    </script>
+    <!-- The plain page summary the edge function writes into #root, readable before the app
+         loads; React replaces it on mount. -->
+    <style>
+      .seo-summary { color: #212121; font: 17px/1.6 'Alegreya Sans', system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 32px 20px; }
+      .seo-summary h1, .seo-summary h2 { color: #e20427; font-family: Alegreya, Georgia, serif; font-weight: 500; }
+      .seo-summary a { color: #e20427; }
+    </style>
   </head>
   <body>
     <noscript>

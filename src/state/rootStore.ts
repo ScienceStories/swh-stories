@@ -1,4 +1,4 @@
-import React from 'react';
+import { type Context, createContext } from 'react';
 import type { ReactStoriesAPIStore } from 'react-stories-api';
 
 import { STORIES_CONTENT_SOURCE } from '../constants';
@@ -25,11 +25,11 @@ export default class RootStore {
 
   static instance: RootStore = new RootStore();
 
-  static contextInstance: React.Context<RootStore>;
+  static StoreContext: Context<RootStore>;
 
   static initContext(instance?: RootStore) {
     RootStore.instance = instance || new RootStore();
-    RootStore.contextInstance = React.createContext<RootStore>(RootStore.instance);
+    RootStore.StoreContext = createContext<RootStore>(RootStore.instance);
     return RootStore.instance;
   }
 
