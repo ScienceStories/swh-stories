@@ -82,3 +82,7 @@ Notes:
 1. `VITE_STORIES_CONTENT_SOURCE` defaults to `BUCKET`.
 2. API mode requires all three API vars (`BASE_URL`, `API_KEY`, `PROJECT_ID`).
 3. UI rendering remains the same in either mode; source branching is handled in the data layer.
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](./LICENSE) file for details.
